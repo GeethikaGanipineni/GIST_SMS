@@ -1,22 +1,8 @@
 {% extends "base_public.html" %}
 
-{% block title %}Sign in{% endblock %}
+{% block content_class %} is-wide{% endblock %}
 
-{% block head %}
-<style>
-  .public-content { width: min(100%, 900px); }
-  .login-card { display: grid; grid-template-columns: 0.9fr 1.1fr; overflow: hidden; padding: 0; }
-  .login-promo { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: 2.5rem; color: #fff; background: #0B2150; }
-  .login-promo h2 { max-width: 15rem; font-size: 2rem; line-height: 1.2; }
-  .login-promo a { color: #f5d76e; }
-  .login-form-panel { padding: 2.5rem; }
-  @media (max-width: 650px) {
-    .login-card { grid-template-columns: 1fr; }
-    .login-promo { padding: 1.75rem; }
-    .login-form-panel { padding: 1.75rem; }
-  }
-</style>
-{% endblock %}
+{% block title %}Sign in{% endblock %}
 
 {% block card %}
 <div class="public-card login-card">

@@ -10,7 +10,10 @@
 </head>
 <body class="app-shell">
   <aside class="sidebar">
-    <a class="sidebar-brand" href="/">{{ app_name|default('Student Management System') }}</a>
+    <a class="sidebar-brand" href="/">
+      <span class="sidebar-brand-title">GIST SMS</span>
+      <span class="sidebar-brand-subtitle">{{ app_name|default('Student Management System') }}</span>
+    </a>
     <nav class="nav flex-column" aria-label="Main navigation">
       {% for link in menu_links|default([]) %}
       {% if link.disabled|default(false) %}
@@ -24,7 +27,7 @@
       >
         <span>{{ link.label }}</span>
         {% if link.badge is defined and link.badge %}
-        <span class="badge rounded-pill text-bg-warning">{{ link.badge }}</span>
+        <span class="badge rounded-pill nav-count">{{ link.badge }}</span>
         {% endif %}
       </a>
       {% endif %}

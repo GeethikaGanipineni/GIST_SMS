@@ -1,43 +1,188 @@
+/* ------------------------------------------------------------------
+   Design tokens: every colour in the app comes from this block.
+   ------------------------------------------------------------------ */
 :root {
   --college-navy: #0B2150;
+  --college-navy-hover: #15346f;
+  --college-navy-tint: #e7ebf3;
   --college-gold: #C9A227;
+  --college-gold-soft: #f5d76e;
+
+  --sms-ink: #243047;
+  --sms-muted: #536079;
+  --sms-page: #f4f6fa;
+  --sms-surface: #fff;
+  --sms-track: #edf0f5;
+  --sms-line: #cbd2de;
+
+  /* Status colours: text on soft background, plus a solid for charts. */
+  --sms-success: #146c43;  --sms-success-bg: #d8f3e5;  --sms-success-solid: #2f9e6a;
+  --sms-warning: #795500;  --sms-warning-bg: #fff0c2;  --sms-warning-solid: #d9a400;
+  --sms-danger:  #b02a37;  --sms-danger-bg:  #f8d7da;  --sms-danger-solid:  #d64550;
+  --sms-info:    var(--college-navy); --sms-info-bg: var(--college-navy-tint);
+  --sms-neutral: #5c667a;  --sms-neutral-bg: #e9ecf1;
+
+  /* Point Bootstrap's "primary" and links at the college navy. */
+  --bs-primary: var(--college-navy);
+  --bs-primary-rgb: 11, 33, 80;
+  --bs-link-color: var(--college-navy);
+  --bs-link-color-rgb: 11, 33, 80;
+  --bs-link-hover-color: var(--college-navy-hover);
+  --bs-link-hover-color-rgb: 21, 52, 111;
+  --bs-success-rgb: 20, 108, 67;
+  --bs-danger-rgb: 176, 42, 55;
+  --bs-body-color: var(--sms-ink);
+  --bs-secondary-color: var(--sms-muted);
+  --bs-focus-ring-color: rgb(11 33 80 / 25%);
 }
 
-body { color: #243047; background: #f4f6fa; }
+body { color: var(--sms-ink); background: var(--sms-page); }
+
+/* ---------- Bootstrap components in brand colours ---------- */
+.btn-primary {
+  --bs-btn-bg: var(--college-navy); --bs-btn-border-color: var(--college-navy);
+  --bs-btn-hover-bg: var(--college-navy-hover); --bs-btn-hover-border-color: var(--college-navy-hover);
+  --bs-btn-active-bg: var(--college-navy-hover); --bs-btn-active-border-color: var(--college-navy-hover);
+  --bs-btn-disabled-bg: var(--college-navy); --bs-btn-disabled-border-color: var(--college-navy);
+  --bs-btn-focus-shadow-rgb: 11, 33, 80;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--college-navy); --bs-btn-border-color: var(--college-navy);
+  --bs-btn-hover-bg: var(--college-navy); --bs-btn-hover-border-color: var(--college-navy);
+  --bs-btn-active-bg: var(--college-navy); --bs-btn-active-border-color: var(--college-navy);
+  --bs-btn-focus-shadow-rgb: 11, 33, 80;
+}
+.btn-success {
+  --bs-btn-bg: var(--sms-success); --bs-btn-border-color: var(--sms-success);
+  --bs-btn-hover-bg: #0f5535; --bs-btn-hover-border-color: #0f5535;
+}
+.text-primary { color: var(--college-navy) !important; }
+.text-success { color: var(--sms-success) !important; }
+.text-danger { color: var(--sms-danger) !important; }
+.nav-tabs { --bs-nav-link-color: var(--sms-muted); --bs-nav-link-hover-color: var(--college-navy); --bs-nav-tabs-link-active-color: var(--college-navy); }
+.nav-tabs .nav-link.active { font-weight: 600; }
+.nav-pills { --bs-nav-pills-link-active-bg: var(--college-navy); --bs-nav-link-color: var(--college-navy); }
+.pagination { --bs-pagination-color: var(--college-navy); --bs-pagination-active-bg: var(--college-navy); --bs-pagination-active-border-color: var(--college-navy); }
+.form-control:focus, .form-select:focus { border-color: #7d8fb5; box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color); }
+.form-check-input:checked { background-color: var(--college-navy); border-color: var(--college-navy); }
+.alert-success { --bs-alert-color: var(--sms-success); --bs-alert-bg: var(--sms-success-bg); --bs-alert-border-color: #b5e4cb; }
+.alert-warning { --bs-alert-color: var(--sms-warning); --bs-alert-bg: var(--sms-warning-bg); --bs-alert-border-color: #f1dc94; }
+.alert-danger  { --bs-alert-color: var(--sms-danger);  --bs-alert-bg: var(--sms-danger-bg);  --bs-alert-border-color: #f0b6bc; }
+.alert-info    { --bs-alert-color: var(--sms-info);    --bs-alert-bg: var(--sms-info-bg);    --bs-alert-border-color: #c9d2e3; }
+
+/* ---------- App shell (signed-in pages) ---------- */
 .app-shell { min-height: 100vh; }
 .sidebar {
   position: fixed; inset: 0 auto 0 0; z-index: 1000; width: 250px;
   padding: 1.5rem 1rem; color: #fff; background: var(--college-navy);
 }
 .sidebar-brand, .public-brand { display: block; color: inherit; font-weight: 700; text-decoration: none; }
-.sidebar-brand { margin: 0 .5rem 2rem; }
+.sidebar-brand { margin: 0 .8rem 2rem; }
+.sidebar-brand:hover { color: inherit; }
+.sidebar-brand-title { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.05; letter-spacing: .02em; }
+.sidebar-brand-subtitle { display: block; margin-top: .3rem; color: var(--college-gold-soft); font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .sidebar .nav-link { margin: .15rem 0; padding: .7rem .8rem; color: #d9e2f2; border-radius: .5rem; }
 .sidebar .nav-link:hover, .sidebar .nav-link.active { color: #fff; background: rgb(255 255 255 / 14%); }
+.sidebar .nav-link.active { box-shadow: inset 3px 0 0 var(--college-gold); }
 .sidebar .nav-link.disabled { color: #8b98b1; cursor: not-allowed; }
 .sidebar .nav-link.disabled:hover { color: #8b98b1; background: transparent; }
-.chart-bar-track { height: .65rem; border-radius: 999px; background: #edf0f5; overflow: hidden; }
-.chart-bar-fill { height: 100%; border-radius: 999px; background: var(--college-navy); }
+.nav-count { color: #342800; background: var(--college-gold); }
 .app-main { min-height: 100vh; margin-left: 250px; }
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 76px; padding: 1rem 1.75rem; background: #fff; box-shadow: 0 1px 5px rgb(20 35 60 / 8%); }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 76px; padding: 1rem 1.75rem; background: var(--sms-surface); box-shadow: 0 1px 5px rgb(20 35 60 / 8%); }
 .topbar-title { margin: 0; font-size: 1.25rem; }
 .topbar-user { display: flex; align-items: center; gap: .8rem; }
-.role-badge { color: #342800; background: var(--college-gold); text-transform: capitalize; }
+.role-badge { color: #342800; background: var(--college-gold); text-transform: uppercase; letter-spacing: .05em; }
 .logout-link { color: var(--college-navy); text-decoration: none; }
+.logout-link:hover { color: var(--college-navy-hover); text-decoration: underline; }
 .page-content { padding: 1.75rem; }
+
+/* ---------- Cards, KPIs, charts ---------- */
 .card { border: 0; border-radius: .85rem; box-shadow: 0 2px 12px rgb(20 35 60 / 7%); }
 .kpi-number { color: var(--college-navy); font-size: 2rem; font-weight: 700; line-height: 1.1; }
-.status-pill { display: inline-block; padding: .25rem .65rem; border-radius: 999px; font-size: .8rem; font-weight: 600; }
-.status-pending { color: #795500; background: #fff0c2; }
-.status-approved { color: #146c43; background: #d8f3e5; }
-.status-rejected { color: #b02a37; background: #f8d7da; }
+.kpi-number.kpi-text { font-size: 1.6rem; }
+.kpi-number.kpi-good { color: var(--sms-success); }
+.kpi-number.kpi-bad { color: var(--sms-danger); }
+.chart-bar-track { height: .65rem; border-radius: 999px; background: var(--sms-track); overflow: hidden; }
+.chart-bar-fill { height: 100%; border-radius: 999px; background: var(--college-navy); }
+
+/* ---------- Status pills (registrations, student status) ---------- */
+.status-pill { display: inline-block; padding: .25rem .65rem; border-radius: 999px; font-size: .8rem; font-weight: 600; text-transform: capitalize; color: var(--sms-neutral); background: var(--sms-neutral-bg); }
+.status-pending { color: var(--sms-warning); background: var(--sms-warning-bg); }
+.status-approved, .status-active { color: var(--sms-success); background: var(--sms-success-bg); }
+.status-rejected { color: var(--sms-danger); background: var(--sms-danger-bg); }
+.status-correction { color: var(--sms-info); background: var(--sms-info-bg); }
+
+/* ---------- Public pages (login, registration, status) ---------- */
 .public-shell { min-height: 100vh; display: grid; place-items: center; padding: 2rem 1rem; }
 .public-content { width: min(100%, 460px); }
+.public-content.is-wide { width: min(100%, 900px); }
+.public-content.is-medium { width: min(100%, 760px); }
 .public-brand { margin: 0 0 1.25rem; color: var(--college-navy); text-align: center; }
 .public-brand-title { display: block; font-size: 2.25rem; font-weight: 800; line-height: 1.05; letter-spacing: .02em; }
-.public-brand-subtitle { display: block; margin-top: .35rem; color: #536079; font-size: 1rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-.public-card { padding: 2rem; background: #fff; border-radius: 1rem; box-shadow: 0 8px 32px rgb(20 35 60 / 10%); }
+.public-brand-subtitle { display: block; margin-top: .35rem; color: var(--sms-muted); font-size: 1rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.public-card { padding: 2rem; background: var(--sms-surface); border-radius: 1rem; box-shadow: 0 8px 32px rgb(20 35 60 / 10%); }
+
+/* Login */
+.login-card { display: grid; grid-template-columns: 0.9fr 1.1fr; overflow: hidden; padding: 0; }
+.login-promo { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: 2.5rem; color: #fff; background: var(--college-navy); }
+.login-promo h2 { max-width: 15rem; font-size: 2rem; line-height: 1.2; }
+.login-promo a { color: var(--college-gold-soft); }
+.login-form-panel { padding: 2.5rem; }
+
+/* Registration wizard */
+.registration-card { padding: 2rem; }
+.registration-steps { display: flex; gap: .5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.registration-steps li { flex: 1; padding: .7rem .5rem; color: var(--sms-muted); text-align: center; background: var(--sms-track); border-radius: .6rem; font-size: .9rem; }
+.registration-steps li.active { color: #fff; background: var(--college-navy); }
+.step-panel { display: none; }
+.step-panel.active { display: block; }
+
+/* Registration status tracker */
+.status-steps { display: flex; align-items: flex-start; gap: .5rem; margin: 1.5rem 0; padding: 0; list-style: none; }
+.status-steps li { flex: 1; position: relative; padding-top: 2rem; color: var(--sms-muted); text-align: center; }
+.status-steps li::before { content: ''; position: absolute; top: .35rem; left: calc(50% - .55rem); width: 1.1rem; height: 1.1rem; border: 3px solid var(--sms-line); border-radius: 50%; background: var(--sms-surface); }
+.status-steps li.done::before, .status-steps li.current::before { border-color: var(--college-navy); background: var(--college-navy); }
+.status-steps li.done, .status-steps li.current { color: var(--college-navy); font-weight: 600; }
+
+/* ---------- Student attendance ---------- */
+.att-row-bad td { color: var(--sms-danger); }
+.att-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem; }
+.att-day-name { padding: .25rem 0; color: var(--sms-muted); font-size: .75rem; font-weight: 600; text-align: center; }
+.att-day { display: block; padding: .6rem .25rem; color: var(--sms-ink); text-align: center; text-decoration: none; font-size: .875rem; background: var(--sms-track); border: 1px solid transparent; border-radius: .5rem; }
+.att-day:hover { color: inherit; filter: brightness(.97); }
+.att-day.present_all { color: var(--sms-success); background: var(--sms-success-bg); }
+.att-day.partial { color: var(--sms-warning); background: var(--sms-warning-bg); }
+.att-day.absent_all, .att-day.leave { color: var(--sms-danger); background: var(--sms-danger-bg); }
+.att-day.no_class { color: var(--sms-neutral); background: var(--sms-neutral-bg); }
+.att-day.is-today { border-color: var(--college-navy); font-weight: 700; }
+.att-day.is-selected { outline: 2px solid var(--college-navy); outline-offset: 1px; }
+.att-day.is-future { opacity: .55; }
+.att-legend span { display: inline-flex; align-items: center; gap: .35rem; margin-right: 1rem; color: var(--sms-muted); font-size: .8rem; }
+.att-dot { display: inline-block; width: .75rem; height: .75rem; border-radius: 2px; }
+.att-dot.present_all { background: var(--sms-success-bg); }
+.att-dot.partial { background: var(--sms-warning-bg); }
+.att-dot.absent_all { background: var(--sms-danger-bg); }
+.att-dot.no_class { background: var(--sms-neutral-bg); }
+.att-chart-wrap { position: relative; width: 100%; min-height: 280px; }
+
+/* ---------- Responsive ---------- */
 @media (max-width: 767.98px) {
   .sidebar { position: static; width: auto; }
   .app-main { margin-left: 0; }
   .topbar { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 650px) {
+  .login-card { grid-template-columns: 1fr; }
+  .login-promo, .login-form-panel { padding: 1.75rem; }
+  .registration-card { padding: 1.2rem; }
+  .registration-steps { flex-direction: column; }
+}
+@media (max-width: 575.98px) {
+  .att-calendar { gap: .25rem; }
+  .att-day { padding: .45rem .1rem; font-size: .75rem; border-radius: .35rem; }
+}
+@media (max-width: 560px) {
+  .status-steps { flex-direction: column; }
+  .status-steps li { padding: 0 0 0 2rem; text-align: left; }
+  .status-steps li::before { left: .2rem; }
 }

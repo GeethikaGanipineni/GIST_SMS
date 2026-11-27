@@ -9,7 +9,7 @@
   {% block head %}{% endblock %}
 </head>
 <body class="public-shell">
-  <main class="public-content">
+  <main class="public-content{% block content_class %}{% endblock %}">
     <a class="public-brand" href="/">
       <span class="public-brand-title">GIST SMS</span>
       <span class="public-brand-subtitle">{{ app_name|default('Student Management System') }}</span>

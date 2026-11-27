@@ -1,23 +1,8 @@
 {% extends "base_public.html" %}
 
-{% block title %}Track your application{% endblock %}
+{% block content_class %} is-medium{% endblock %}
 
-{% block head %}
-<style>
-  .public-content { width: min(100%, 760px); }
-  .btn-primary { --bs-btn-bg: #0B2150; --bs-btn-border-color: #0B2150; --bs-btn-hover-bg: #15346f; --bs-btn-hover-border-color: #15346f; }
-  .status-steps { display: flex; align-items: flex-start; gap: .5rem; margin: 1.5rem 0; padding: 0; list-style: none; }
-  .status-steps li { flex: 1; position: relative; padding-top: 2rem; color: #667085; text-align: center; }
-  .status-steps li::before { content: ''; position: absolute; top: .35rem; left: calc(50% - .55rem); width: 1.1rem; height: 1.1rem; border: 3px solid #cbd2de; border-radius: 50%; background: white; }
-  .status-steps li.done::before, .status-steps li.current::before { border-color: #0B2150; background: #0B2150; }
-  .status-steps li.done, .status-steps li.current { color: #0B2150; font-weight: 600; }
-  @media (max-width: 560px) {
-    .status-steps { flex-direction: column; }
-    .status-steps li { padding: 0 0 0 2rem; text-align: left; }
-    .status-steps li::before { left: .2rem; }
-  }
-</style>
-{% endblock %}
+{% block title %}Track your application{% endblock %}
 
 {% block content %}
 <form method="get" action="/register/status" class="mb-4">

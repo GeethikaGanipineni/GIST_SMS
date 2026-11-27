@@ -1,23 +1,8 @@
 {% extends "base_public.html" %}
 
-{% block title %}{{ page_title }}{% endblock %}
+{% block content_class %} is-wide{% endblock %}
 
-{% block head %}
-<style>
-  .public-content { width: min(100%, 900px); }
-  .registration-card { padding: 2rem; }
-  .registration-steps { display: flex; gap: .5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
-  .registration-steps li { flex: 1; padding: .7rem .5rem; color: #536079; text-align: center; background: #edf0f5; border-radius: .6rem; font-size: .9rem; }
-  .registration-steps li.active { color: #fff; background: #0B2150; }
-  .step-panel { display: none; }
-  .step-panel.active { display: block; }
-  .btn-primary { --bs-btn-bg: #0B2150; --bs-btn-border-color: #0B2150; --bs-btn-hover-bg: #15346f; --bs-btn-hover-border-color: #15346f; }
-  @media (max-width: 650px) {
-    .registration-card { padding: 1.2rem; }
-    .registration-steps { flex-direction: column; }
-  }
-</style>
-{% endblock %}
+{% block title %}{{ page_title }}{% endblock %}
 
 {% block card %}
 <section class="public-card registration-card">
