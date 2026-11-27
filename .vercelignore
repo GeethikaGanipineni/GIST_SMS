@@ -1,0 +1,6 @@
+venv
+tests
+scripts
+.env
+app/static/uploads/registrations
+**/__pycache__

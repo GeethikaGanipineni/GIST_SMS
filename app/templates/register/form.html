@@ -1,0 +1,206 @@
+{% extends "base_public.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block head %}
+<style>
+  .public-content { width: min(100%, 900px); }
+  .registration-card { padding: 2rem; }
+  .registration-steps { display: flex; gap: .5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+  .registration-steps li { flex: 1; padding: .7rem .5rem; color: #536079; text-align: center; background: #edf0f5; border-radius: .6rem; font-size: .9rem; }
+  .registration-steps li.active { color: #fff; background: #0B2150; }
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+  .btn-primary { --bs-btn-bg: #0B2150; --bs-btn-border-color: #0B2150; --bs-btn-hover-bg: #15346f; --bs-btn-hover-border-color: #15346f; }
+  @media (max-width: 650px) {
+    .registration-card { padding: 1.2rem; }
+    .registration-steps { flex-direction: column; }
+  }
+</style>
+{% endblock %}
+
+{% block card %}
+<section class="public-card registration-card">
+  <h1 class="h3 mb-2">{{ page_title }}</h1>
+  <p class="text-secondary mb-4">
+    Complete each section, then review your details before submitting.
+  </p>
+
+  {% if errors %}
+  <div class="alert alert-danger" role="alert">
+    <p class="fw-semibold mb-1">Please correct the following:</p>
+    <ul class="mb-0">
+      {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <ol class="registration-steps" aria-label="Registration steps">
+    <li class="active">1. Personal details</li>
+    <li>2. Academic details</li>
+    <li>3. Documents</li>
+    <li>4. Review and submit</li>
+  </ol>
+
+  <form
+    id="registration-form"
+    method="post"
+    action="{% if is_edit %}/register/edit/{{ registration.reference_no }}{% else %}/register{% endif %}"
+    enctype="multipart/form-data"
+  >
+    <section class="step-panel active" data-step="0">
+      <h2 class="h5 mb-3">Personal details</h2>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="full_name">Full name</label>
+          <input class="form-control" id="full_name" name="full_name" value="{{ values.get('full_name', '') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="dob">Date of birth</label>
+          <input class="form-control" type="date" id="dob" name="dob" value="{{ values.get('dob', '') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="gender">Gender</label>
+          <select class="form-select" id="gender" name="gender">
+            <option value="">Choose…</option>
+            {% for choice in ['Female', 'Male', 'Other'] %}
+            <option value="{{ choice }}" {% if values.get('gender') == choice %}selected{% endif %}>{{ choice }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="phone">Phone (10 digits)</label>
+          <input class="form-control" id="phone" name="phone" inputmode="numeric" value="{{ values.get('phone', '') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-control" type="email" id="email" name="email" value="{{ values.get('email', '') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="parent_name">Parent or guardian name</label>
+          <input class="form-control" id="parent_name" name="parent_name" value="{{ values.get('parent_name', '') }}">
+        </div>
+      </div>
+    </section>
+
+    <section class="step-panel" data-step="1">
+      <h2 class="h5 mb-3">Academic details</h2>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="department_id">Branch</label>
+          <select class="form-select" id="department_id" name="department_id">
+            <option value="">Choose a branch…</option>
+            {% for department in departments %}
+            <option value="{{ department.id }}" {% if values.get('department_id')|string == department.id|string %}selected{% endif %}>
+              {{ department.code }} — {{ department.name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="quota">Admission quota</label>
+          <select class="form-select" id="quota" name="quota">
+            <option value="">Choose…</option>
+            {% for quota in quotas %}
+            <option value="{{ quota.value }}" {% if values.get('quota') == quota.value %}selected{% endif %}>
+              {{ quota.value|title }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="entrance_rank">Entrance rank (if applicable)</label>
+          <input class="form-control" type="number" min="1" id="entrance_rank" name="entrance_rank" value="{{ values.get('entrance_rank', '') }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="tenth_percent">10th percentage</label>
+          <input class="form-control" type="number" step="0.01" min="0" max="100" id="tenth_percent" name="tenth_percent" value="{{ values.get('tenth_percent', '') }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="inter_percent">12th percentage</label>
+          <input class="form-control" type="number" step="0.01" min="0" max="100" id="inter_percent" name="inter_percent" value="{{ values.get('inter_percent', '') }}">
+        </div>
+      </div>
+    </section>
+
+    <section class="step-panel" data-step="2">
+      <h2 class="h5 mb-3">Documents</h2>
+      <p class="text-secondary">
+        Each file must be JPG, JPEG, PNG, or PDF and no larger than 2 MB.
+        {% if is_edit %}Leave a file blank to keep the one already submitted.{% endif %}
+      </p>
+      {% for field, label in [('photo', 'Student photo'), ('marks_memo', '10th / 12th marks memo'), ('id_proof', 'ID proof')] %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ field }}">{{ label }}</label>
+        <input class="form-control" type="file" id="{{ field }}" name="{{ field }}" accept=".jpg,.jpeg,.png,.pdf">
+        {% if is_edit %}
+        <small class="form-text">Current file: {{ registration|attr(field ~ '_path') or 'None' }}</small>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="step-panel" data-step="3">
+      <h2 class="h5 mb-3">Review and submit</h2>
+      <p class="text-secondary">Review your details before you submit. You can go back to make changes.</p>
+      <dl id="review-summary" class="row"></dl>
+      <p class="small text-secondary">
+        After submission, save the reference number shown on the confirmation page.
+      </p>
+    </section>
+
+    <div class="d-flex justify-content-between gap-2 mt-4">
+      <button class="btn btn-outline-secondary" type="button" id="previous-step" disabled>Previous</button>
+      <button class="btn btn-primary" type="button" id="next-step">Next</button>
+      <button class="btn btn-primary d-none" type="submit" id="submit-registration">
+        {% if is_edit %}Resubmit application{% else %}Submit application{% endif %}
+      </button>
+    </div>
+  </form>
+</section>
+
+<script>
+(() => {
+  const panels = [...document.querySelectorAll('.step-panel')];
+  const stepLabels = [...document.querySelectorAll('.registration-steps li')];
+  const previous = document.getElementById('previous-step');
+  const next = document.getElementById('next-step');
+  const submit = document.getElementById('submit-registration');
+  let current = 0;
+
+  function showStep(index) {
+    current = index;
+    panels.forEach((panel, i) => panel.classList.toggle('active', i === current));
+    stepLabels.forEach((label, i) => label.classList.toggle('active', i === current));
+    previous.disabled = current === 0;
+    next.classList.toggle('d-none', current === panels.length - 1);
+    submit.classList.toggle('d-none', current !== panels.length - 1);
+    if (current === panels.length - 1) buildReview();
+  }
+
+  function buildReview() {
+    const summary = document.getElementById('review-summary');
+    const fields = [
+      ['Full name', 'full_name'], ['Date of birth', 'dob'], ['Gender', 'gender'],
+      ['Phone', 'phone'], ['Email', 'email'], ['Parent or guardian', 'parent_name'],
+      ['Branch', 'department_id'], ['Quota', 'quota'], ['Entrance rank', 'entrance_rank'],
+      ['10th percentage', 'tenth_percent'], ['12th percentage', 'inter_percent']
+    ];
+    summary.replaceChildren();
+    fields.forEach(([label, name]) => {
+      const input = document.querySelector(`[name="${name}"]`);
+      const term = document.createElement('dt');
+      term.className = 'col-sm-5';
+      term.textContent = label;
+      const value = document.createElement('dd');
+      value.className = 'col-sm-7';
+      value.textContent = input?.selectedOptions?.[0]?.textContent || input?.value || '—';
+      summary.append(term, value);
+    });
+  }
+
+  next.addEventListener('click', () => showStep(Math.min(current + 1, panels.length - 1)));
+  previous.addEventListener('click', () => showStep(Math.max(current - 1, 0)));
+})();
+</script>
+{% endblock %}

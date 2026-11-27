@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}HOD dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h2 class="h3 mb-1">{{ department.code }} dashboard</h2>
+    <p class="text-secondary mb-0">{{ department.name }} · Admission year {{ admission_year|default('') }}</p>
+  </div>
+  <a class="btn btn-primary" href="/hod/registrations">Review registrations</a>
+</div>
+
+{% if sections_without_group %}
+<div class="alert alert-warning mb-4">
+  <strong>Mentor group needed.</strong>
+  Sections without a mentor group: {{ sections_without_group|join(', ') }}.
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3"><div class="card h-100"><div class="card-body"><div class="text-secondary small">Students</div><div class="kpi-number mt-2">{{ student_count }}</div></div></div></div>
+  <div class="col-12 col-sm-6 col-xl-3"><div class="card h-100"><div class="card-body"><div class="text-secondary small">Sections</div><div class="kpi-number mt-2">{{ section_count }}</div></div></div></div>
+  <div class="col-12 col-sm-6 col-xl-3"><div class="card h-100"><div class="card-body"><div class="text-secondary small">Mentor groups</div><div class="kpi-number mt-2">{{ mentor_groups_count }}</div></div></div></div>
+  <div class="col-12 col-sm-6 col-xl-3"><div class="card h-100"><div class="card-body"><div class="text-secondary small">Pending registrations</div><div class="kpi-number mt-2">{{ pending_count }}</div></div></div></div>
+</div>
+
+<div class="card mb-4"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="h5 mb-0">Sections</h3>
+    <span class="small text-secondary">Approved this year: {{ approved_this_year }} / {{ intake }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Section</th><th>Batch</th><th>Students</th><th>Mentor</th></tr></thead>
+      <tbody>
+        {% for section in section_rows %}
+        <tr>
+          <td class="fw-semibold">{{ section.name }}</td>
+          <td>{{ section.batch_year }}</td>
+          <td>{{ section.students }} / {{ section.capacity }}</td>
+          <td>{{ section.mentor_name }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-secondary py-4">No sections yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+
+<div class="card"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="h5 mb-0">Recent applications</h3>
+    <a href="/hod/registrations">View all</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Reference</th><th>Applicant</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for registration in recent_registrations %}
+        <tr>
+          <td>{{ registration.reference_no }}</td>
+          <td>{{ registration.full_name }}</td>
+          <td>{{ registration.submitted_at.strftime('%d %b %Y') }}</td>
+          <td><span class="status-pill status-{{ registration.status.value }}">{{ registration.status.value|title }}</span></td>
+          <td><a class="btn btn-sm btn-outline-primary" href="/hod/registrations/{{ registration.id }}">Open</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-secondary py-4">No applications yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Management dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h2 class="h3 mb-1">Management dashboard</h2>
+    <p class="text-secondary mb-0">System overview across every department.</p>
+  </div>
+  <a class="btn btn-primary" href="/admin">Open Admin</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small">Total students</div>
+      <div class="kpi-number mt-2">{{ total_students }}</div>
+    </div></div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small">Students per year</div>
+      <div class="mt-2">
+        {% for year, count in students_by_year.items() %}
+        <div class="d-flex justify-content-between small">
+          <span class="text-secondary">{{ year }}</span><span class="fw-semibold">{{ count }}</span>
+        </div>
+        {% else %}
+        <span class="text-secondary">No students yet.</span>
+        {% endfor %}
+      </div>
+    </div></div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small">Departments</div>
+      <div class="kpi-number mt-2">{{ department_count }}</div>
+    </div></div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small">Pending registrations</div>
+      <div class="kpi-number mt-2">{{ pending_total }}</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="card mb-4"><div class="card-body">
+  <h3 class="h5 mb-3">Students per department</h3>
+  {% for row in department_rows %}
+  <div class="mb-3">
+    <div class="d-flex justify-content-between small mb-1">
+      <span class="fw-semibold">{{ row.code }}</span><span class="text-secondary">{{ row.students }}</span>
+    </div>
+    <div class="chart-bar-track"><div class="chart-bar-fill" style="width: {{ row.bar_width }}%"></div></div>
+  </div>
+  {% endfor %}
+</div></div>
+
+<div class="card"><div class="card-body">
+  <h3 class="h5 mb-3">Departments</h3>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Branch</th><th>HOD</th><th>Students</th><th>Pending</th></tr></thead>
+      <tbody>
+        {% for row in department_rows %}
+        <tr>
+          <td><span class="fw-semibold">{{ row.code }}</span><div class="small text-secondary">{{ row.name }}</div></td>
+          <td>{{ row.hod_name }}</td>
+          <td>{{ row.students }}</td>
+          <td>{{ row.pending }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-secondary py-4">No departments yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+{% endblock %}

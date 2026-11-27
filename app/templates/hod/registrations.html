@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Registration applications{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h2 class="h3 mb-1">Registration applications</h2>
+    <p class="text-secondary mb-0">
+      Review applications for {{ department.name }} ({{ department.code }}).
+    </p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small">Pending</div>
+      <div class="kpi-number mt-2">{{ pending_count }}</div>
+    </div></div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small">Approved this year / intake</div>
+      <div class="kpi-number mt-2">
+        {{ approved_year_count }}<span class="fs-5 text-secondary"> / {{ intake }}</span>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small">Sent back</div>
+      <div class="kpi-number mt-2">{{ correction_count }}</div>
+    </div></div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small">Rejected</div>
+      <div class="kpi-number mt-2">{{ rejected_count }}</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <ul class="nav nav-tabs mb-3">
+      {% for filter_name in status_filters %}
+      <li class="nav-item">
+        <a
+          class="nav-link{% if selected_status == filter_name %} active{% endif %}"
+          href="/hod/registrations?status={{ filter_name }}"
+        >{{ filter_name|title }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Reference</th><th>Name</th><th>Quota</th><th>Rank</th>
+            <th>Inter %</th><th>Documents</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for registration in registrations %}
+          {% set document_count = [registration.photo_path, registration.marks_memo_path, registration.id_proof_path]|select|list|length %}
+          <tr>
+            <td class="text-nowrap">{{ registration.reference_no }}</td>
+            <td>{{ registration.full_name }}</td>
+            <td>{{ registration.quota.value|title }}</td>
+            <td>{{ registration.entrance_rank or '—' }}</td>
+            <td>{{ '%.2f'|format(registration.inter_percent) }}</td>
+            <td>{{ document_count }}/3</td>
+            <td>
+              <span class="status-pill status-{{ registration.status.value }}">
+                {{ registration.status.value|title }}
+              </span>
+            </td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary" href="/hod/registrations/{{ registration.id }}">Open</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="text-center text-secondary py-4">
+              No applications match this filter.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page_title|default('Dashboard') }}{% endblock %} · {{ app_name|default('Student Management System') }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', path='/css/app.css') }}" rel="stylesheet">
+  {% block head %}{% endblock %}
+</head>
+<body class="app-shell">
+  <aside class="sidebar">
+    <a class="sidebar-brand" href="/">{{ app_name|default('Student Management System') }}</a>
+    <nav class="nav flex-column" aria-label="Main navigation">
+      {% for link in menu_links|default([]) %}
+      {% if link.disabled|default(false) %}
+      <span class="nav-link disabled d-flex justify-content-between align-items-center" title="{{ link.title|default('Coming soon') }}">
+        <span>{{ link.label }}</span>
+      </span>
+      {% else %}
+      <a
+        class="nav-link d-flex justify-content-between align-items-center{% if link.active|default(false) %} active{% endif %}"
+        href="{{ link.href }}"
+      >
+        <span>{{ link.label }}</span>
+        {% if link.badge is defined and link.badge %}
+        <span class="badge rounded-pill text-bg-warning">{{ link.badge }}</span>
+        {% endif %}
+      </a>
+      {% endif %}
+      {% endfor %}
+      {% set current_role = user.role.value|default(user.role) if user else '' %}
+      {% if current_role == 'management' %}
+      <a class="nav-link d-flex justify-content-between align-items-center" href="/admin">
+        <span>Admin</span>
+      </a>
+      {% endif %}
+    </nav>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <h1 class="topbar-title">{{ page_title|default('Dashboard') }}</h1>
+      <div class="topbar-user">
+        <span>{{ user.full_name|default(user.name|default('')) if user else '' }}</span>
+        {% if user and user.role is defined %}
+        <span class="badge role-badge">{{ user.role.value|default(user.role) }}</span>
+        {% endif %}
+        <a class="logout-link" href="/logout">Log out</a>
+      </div>
+    </header>
+    <main class="container-fluid page-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

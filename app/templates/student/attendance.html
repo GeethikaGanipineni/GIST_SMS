@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}My attendance{% endblock %}
+
+{% block head %}
+<style>
+  .att-pct-good { color: #198754; }
+  .att-pct-bad { color: #dc3545; }
+  .att-row-bad td { color: #dc3545; }
+  .att-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem; }
+  .att-day-name { font-size: .75rem; color: #6c757d; text-align: center; font-weight: 600; padding: .25rem 0; }
+  .att-day { display: block; text-align: center; padding: .6rem .25rem; border-radius: .5rem; font-size: .875rem; text-decoration: none; color: #243047; background: #f1f3f5; border: 1px solid transparent; }
+  .att-day:hover { filter: brightness(.97); color: inherit; }
+  .att-day.present_all { background: #d1e7dd; color: #0f5132; }
+  .att-day.partial { background: #fff3cd; color: #664d03; }
+  .att-day.absent_all, .att-day.leave { background: #f8d7da; color: #842029; }
+  .att-day.no_class { background: #e9ecef; color: #6c757d; }
+  .att-day.is-today { border-color: #0B2150; font-weight: 700; }
+  .att-day.is-selected { outline: 2px solid #0B2150; outline-offset: 1px; }
+  .att-day.is-future { opacity: .55; }
+  .att-legend span { display: inline-flex; align-items: center; gap: .35rem; margin-right: 1rem; font-size: .8rem; color: #495057; }
+  .att-dot { width: .75rem; height: .75rem; border-radius: 2px; display: inline-block; }
+  .att-chart-wrap { position: relative; width: 100%; min-height: 280px; }
+  @media (max-width: 575.98px) {
+    .att-calendar { gap: .25rem; }
+    .att-day { padding: .45rem .1rem; font-size: .75rem; border-radius: .35rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h2 class="h3 mb-1">My attendance</h2>
+    <p class="text-secondary mb-0">Read-only attendance summary from your actual attendance records.</p>
+  </div>
+</div>
+
+{% if summary.total_periods_held == 0 %}
+<div class="card mb-4"><div class="card-body">
+  <p class="mb-0 text-secondary">No attendance records are available yet.</p>
+</div></div>
+{% else %}
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small">Overall attendance</div>
+      <div class="kpi-number mt-2 {% if summary.below_75 %}att-pct-bad{% else %}att-pct-good{% endif %}">{{ '%.1f'|format(summary.overall_percentage) }}%</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-xl">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small">Periods held</div>
+      <div class="fs-3 fw-semibold mt-2">{{ summary.total_periods_held }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-xl">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small">Present</div>
+      <div class="fs-3 fw-semibold mt-2">{{ summary.total_present }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-xl">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small">Absent</div>
+      <div class="fs-3 fw-semibold mt-2">{{ summary.total_absent }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-xl">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small">Late</div>
+      <div class="fs-3 fw-semibold mt-2">{{ summary.total_late }}</div>
+    </div></div>
+  </div>
+</div>
+
+{% if summary.below_75 %}
+<div class="alert alert-danger" role="alert">
+  <div class="fw-semibold">Your attendance is below 75%. You may not be eligible for exams. Please meet your mentor.</div>
+  <div class="mt-1">You must attend <strong>{{ summary.periods_to_reach_75 }}</strong> consecutive period{{ 's' if summary.periods_to_reach_75 != 1 else '' }} to reach at least 75%.</div>
+</div>
+{% else %}
+<div class="alert alert-success" role="alert">
+  <div class="fw-semibold">Your attendance is 75% or above.</div>
+  <div class="mt-1">You can miss <strong>{{ summary.periods_can_miss }}</strong> additional period{{ 's' if summary.periods_can_miss != 1 else '' }} while maintaining at least 75%.</div>
+</div>
+{% endif %}
+
+<div class="card mb-4"><div class="card-body">
+  <h3 class="h5 mb-3">Subject-wise attendance</h3>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Subject Name</th><th>Periods Held</th><th>Periods Attended</th><th>Attendance Percentage</th></tr></thead>
+      <tbody>
+        {% for row in summary.subjects %}
+        <tr class="{% if row.below_75 %}att-row-bad{% endif %}">
+          <td class="fw-semibold">{{ row.subject_name }}</td>
+          <td>{{ row.periods_held }}</td>
+          <td>{{ row.periods_attended }}</td>
+          <td>{{ '%.1f'|format(row.percentage) }}%</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-secondary py-4">No subject attendance data available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+
+<div class="card mb-4"><div class="card-body">
+  <h3 class="h5 mb-3">Subject attendance chart</h3>
+  <div class="att-chart-wrap">
+    <canvas id="attendanceChart" aria-label="Subject attendance chart" role="img"></canvas>
+  </div>
+</div></div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-7">
+    <div class="card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center gap-2 mb-3 flex-wrap">
+        <h3 class="h5 mb-0">Day-wise attendance</h3>
+        <div class="d-flex align-items-center gap-2">
+          <a class="btn btn-sm btn-outline-secondary" href="/student/attendance?year={{ calendar.prev_year }}&month={{ calendar.prev_month }}{% if selected_day %}&day={{ selected_day.isoformat() }}{% endif %}">Prev</a>
+          <span class="small fw-semibold">{{ calendar.year }}-{{ '%02d'|format(calendar.month) }}</span>
+          <a class="btn btn-sm btn-outline-secondary" href="/student/attendance?year={{ calendar.next_year }}&month={{ calendar.next_month }}{% if selected_day %}&day={{ selected_day.isoformat() }}{% endif %}">Next</a>
+        </div>
+      </div>
+      <div class="att-calendar mb-3">
+        <div class="att-day-name">Mon</div><div class="att-day-name">Tue</div><div class="att-day-name">Wed</div><div class="att-day-name">Thu</div><div class="att-day-name">Fri</div><div class="att-day-name">Sat</div><div class="att-day-name">Sun</div>
+        {% set first_weekday = (calendar.days[0].date.weekday()) %}
+        {% for _ in range(first_weekday) %}<div></div>{% endfor %}
+        {% for d in calendar.days %}
+        <a class="att-day {{ d.status }} {% if d.is_today %}is-today{% endif %} {% if selected_day and d.date == selected_day %}is-selected{% endif %} {% if d.is_future %}is-future{% endif %}" href="/student/attendance?year={{ calendar.year }}&month={{ calendar.month }}&day={{ d.date.isoformat() }}" title="{{ d.date.isoformat() }}">{{ d.day }}</a>
+        {% endfor %}
+      </div>
+      <div class="att-legend">
+        <span><i class="att-dot" style="background:#d1e7dd"></i>All present</span>
+        <span><i class="att-dot" style="background:#fff3cd"></i>Some absent</span>
+        <span><i class="att-dot" style="background:#f8d7da"></i>All absent/leave</span>
+        <span><i class="att-dot" style="background:#e9ecef"></i>No class/Sunday</span>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="card h-100"><div class="card-body">
+      <h3 class="h5 mb-3">Day details</h3>
+      {% if selected_detail %}
+      <div class="text-secondary small mb-2">{{ selected_detail.date.strftime('%A, %d %b %Y') }}{% if selected_detail.is_leave %} · <span class="badge text-bg-warning">Leave</span>{% endif %}</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Period</th><th>Subject</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for p in selected_detail.periods %}
+            <tr>
+              <td>{{ p.period }}</td>
+              <td>{{ p.subject_name }}</td>
+              <td>
+                {% set st = p.status.lower() %}
+                <span class="badge {% if st == 'present' %}text-bg-success{% elif st == 'late' %}text-bg-primary{% elif st == 'leave' %}text-bg-warning{% elif st == 'absent' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">{{ p.status }}</span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-secondary mb-0">Select a date on the calendar to view period-wise attendance.</p>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if summary.total_periods_held > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"></script>
+<script>
+(() => {
+  const labels = {{ summary.subjects | map(attribute='subject_name') | list | tojson }};
+  const data = {{ summary.subjects | map(attribute='percentage') | list | tojson }};
+  const ctx = document.getElementById('attendanceChart');
+  if (!ctx || !window.Chart) return;
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Attendance %',
+        data,
+        backgroundColor: data.map(v => v < 75 ? 'rgba(220,53,69,0.7)' : 'rgba(25,135,84,0.7)'),
+        borderColor: data.map(v => v < 75 ? 'rgb(220,53,69)' : 'rgb(25,135,84)'),
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, max: 100, title: { display: true, text: 'Attendance %' } },
+        x: { title: { display: true, text: 'Subject' } }
+      },
+      plugins: {
+        legend: { display: false },
+        annotation: {
+          annotations: {
+            line75: {
+              type: 'line', yMin: 75, yMax: 75,
+              borderColor: 'rgba(220,53,69,0.9)', borderWidth: 2, borderDash: [6, 4],
+              label: { display: true, content: '75%', position: 'end', backgroundColor: 'rgba(220,53,69,0.85)', color: '#fff', font: { size: 11 } }
+            }
+          }
+        }
+      }
+    }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Application {{ registration.reference_no }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <a href="/hod/registrations" class="text-decoration-none">← Applications</a>
+    <h2 class="h3 mt-2 mb-0">{{ registration.reference_no }}</h2>
+  </div>
+  <span class="status-pill status-{{ registration.status.value }}">
+    {{ registration.status.value|title }}
+  </span>
+</div>
+
+{% if message %}<div class="alert alert-info" role="status">{{ message }}</div>{% endif %}
+{% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="card h-100">
+      <div class="card-body">
+        <h3 class="h5 mb-3">Applicant details</h3>
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Full name</dt><dd class="col-sm-7">{{ registration.full_name }}</dd>
+          <dt class="col-sm-5">Date of birth</dt><dd class="col-sm-7">{{ registration.dob }}</dd>
+          <dt class="col-sm-5">Gender</dt><dd class="col-sm-7">{{ registration.gender }}</dd>
+          <dt class="col-sm-5">Phone</dt><dd class="col-sm-7">{{ registration.phone }}</dd>
+          <dt class="col-sm-5">Email</dt><dd class="col-sm-7">{{ registration.email }}</dd>
+          <dt class="col-sm-5">Parent or guardian</dt><dd class="col-sm-7">{{ registration.parent_name }}</dd>
+          <dt class="col-sm-5">Branch</dt><dd class="col-sm-7">{{ department.code }} — {{ department.name }}</dd>
+          <dt class="col-sm-5">Admission quota</dt><dd class="col-sm-7">{{ registration.quota.value|title }}</dd>
+          <dt class="col-sm-5">Entrance rank</dt><dd class="col-sm-7">{{ registration.entrance_rank or '—' }}</dd>
+          <dt class="col-sm-5">10th percentage</dt><dd class="col-sm-7">{{ registration.tenth_percent }}%</dd>
+          <dt class="col-sm-5">12th percentage</dt><dd class="col-sm-7">{{ registration.inter_percent }}%</dd>
+          <dt class="col-sm-5">Submitted</dt>
+          <dd class="col-sm-7">{{ registration.submitted_at.strftime('%d %b %Y, %I:%M %p') }}</dd>
+        </dl>
+        {% if registration.hod_remarks %}
+        <hr>
+        <h4 class="h6">HOD remarks</h4>
+        <p class="mb-0">{{ registration.hod_remarks }}</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="card mb-4">
+      <div class="card-body">
+        <h3 class="h5 mb-3">Documents</h3>
+        {% if registration.photo_path %}
+          {% if registration.photo_path.lower().endswith(('.jpg', '.jpeg', '.png')) %}
+          <a
+            href="{{ url_for('static', path='/' ~ registration.photo_path) }}"
+            target="_blank"
+            rel="noopener"
+          >
+            <img
+              class="img-fluid rounded mb-3"
+              style="max-height: 250px"
+              src="{{ url_for('static', path='/' ~ registration.photo_path) }}"
+              alt="Applicant photo"
+            >
+          </a>
+          {% endif %}
+          <p>
+            <a
+              target="_blank"
+              rel="noopener"
+              href="{{ url_for('static', path='/' ~ registration.photo_path) }}"
+            >Open applicant photo</a>
+          </p>
+        {% else %}
+          <p class="text-secondary">No photo attached.</p>
+        {% endif %}
+        <ul class="mb-0">
+          <li>
+            {% if registration.marks_memo_path %}
+            <a target="_blank" rel="noopener" href="{{ url_for('static', path='/' ~ registration.marks_memo_path) }}">Open marks memo</a>
+            {% else %}Marks memo missing{% endif %}
+          </li>
+          <li>
+            {% if registration.id_proof_path %}
+            <a target="_blank" rel="noopener" href="{{ url_for('static', path='/' ~ registration.id_proof_path) }}">Open ID proof</a>
+            {% else %}ID proof missing{% endif %}
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    {% if registration.status.value == 'pending' %}
+    <section class="card">
+      <div class="card-body">
+        <h3 class="h5 mb-3">Review decision</h3>
+        <form method="post" action="/hod/registrations/{{ registration.id }}/approve" class="mb-4">
+          <button
+            class="btn btn-success w-100"
+            type="submit"
+            onclick="return confirm('Approve this application and create the student account?')"
+          >Approve application</button>
+        </form>
+
+        <form method="post" action="/hod/registrations/{{ registration.id }}/correction" class="mb-3">
+          <label class="form-label" for="correction-remarks">Send back for correction — remarks required</label>
+          <textarea class="form-control mb-2" id="correction-remarks" name="remarks" rows="2" required></textarea>
+          <button class="btn btn-outline-warning w-100" type="submit">Send back</button>
+        </form>
+
+        <form method="post" action="/hod/registrations/{{ registration.id }}/reject">
+          <label class="form-label" for="reject-remarks">Reject — remarks required</label>
+          <textarea class="form-control mb-2" id="reject-remarks" name="remarks" rows="2" required></textarea>
+          <button class="btn btn-outline-danger w-100" type="submit">Reject application</button>
+        </form>
+      </div>
+    </section>
+    {% else %}
+    <div class="alert alert-secondary">
+      This application has already been reviewed. Its decision cannot be submitted again.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

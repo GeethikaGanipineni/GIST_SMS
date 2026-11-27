@@ -1,0 +1,90 @@
+{% extends "base_public.html" %}
+
+{% block title %}Track your application{% endblock %}
+
+{% block head %}
+<style>
+  .public-content { width: min(100%, 760px); }
+  .btn-primary { --bs-btn-bg: #0B2150; --bs-btn-border-color: #0B2150; --bs-btn-hover-bg: #15346f; --bs-btn-hover-border-color: #15346f; }
+  .status-steps { display: flex; align-items: flex-start; gap: .5rem; margin: 1.5rem 0; padding: 0; list-style: none; }
+  .status-steps li { flex: 1; position: relative; padding-top: 2rem; color: #667085; text-align: center; }
+  .status-steps li::before { content: ''; position: absolute; top: .35rem; left: calc(50% - .55rem); width: 1.1rem; height: 1.1rem; border: 3px solid #cbd2de; border-radius: 50%; background: white; }
+  .status-steps li.done::before, .status-steps li.current::before { border-color: #0B2150; background: #0B2150; }
+  .status-steps li.done, .status-steps li.current { color: #0B2150; font-weight: 600; }
+  @media (max-width: 560px) {
+    .status-steps { flex-direction: column; }
+    .status-steps li { padding: 0 0 0 2rem; text-align: left; }
+    .status-steps li::before { left: .2rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<form method="get" action="/register/status" class="mb-4">
+  <label for="reference_no" class="form-label">Application reference number</label>
+  <div class="input-group">
+    <input
+      class="form-control"
+      id="reference_no"
+      name="reference_no"
+      value="{{ reference_no }}"
+      placeholder="REG-2026-00001"
+      required
+    >
+    <button class="btn btn-primary" type="submit">Check status</button>
+  </div>
+</form>
+
+{% if error %}
+<div class="alert alert-danger" role="alert">{{ error }}</div>
+{% endif %}
+
+{% if registration %}
+  <hr>
+  <div class="d-flex flex-wrap justify-content-between gap-2">
+    <div>
+      <span class="text-secondary">Reference</span>
+      <div class="fw-bold">{{ registration.reference_no }}</div>
+    </div>
+    <div>
+      <span class="text-secondary">Branch</span>
+      <div class="fw-bold">{{ department.code if department else '—' }}</div>
+    </div>
+  </div>
+
+  {% set terminal = registration.status.value in ['approved', 'rejected'] %}
+  <ol class="status-steps" aria-label="Application progress">
+    <li class="done">Submitted</li>
+    <li class="{% if registration.status.value in ['pending', 'approved', 'rejected', 'correction'] %}done{% endif %}">
+      {% if department %}With {{ department.code }} HOD{% else %}With HOD{% endif %}
+    </li>
+    <li class="{% if terminal %}current{% endif %}">
+      {% if registration.status.value == 'correction' %}Sent back
+      {% elif registration.status.value == 'rejected' %}Rejected
+      {% else %}Approved{% endif %}
+    </li>
+  </ol>
+
+  {% if registration.status.value == 'pending' %}
+    <div class="alert alert-info">Your application is being reviewed by the branch HOD.</div>
+  {% elif registration.status.value == 'approved' %}
+    <div class="alert alert-success">
+      Your application has been approved.
+      {% if student %}Your roll number is <strong>{{ student.roll_number }}</strong>.{% endif %}
+    </div>
+  {% elif registration.status.value == 'rejected' %}
+    <div class="alert alert-danger">
+      <strong>Application rejected.</strong>
+      {% if registration.hod_remarks %}<br>HOD remarks: {{ registration.hod_remarks }}{% endif %}
+    </div>
+  {% elif registration.status.value == 'correction' %}
+    <div class="alert alert-warning">
+      <strong>Your application was sent back for correction.</strong>
+      {% if registration.hod_remarks %}<br>HOD remarks: {{ registration.hod_remarks }}{% endif %}
+    </div>
+    <a class="btn btn-primary" href="/register/edit/{{ registration.reference_no }}">
+      Edit and resubmit
+    </a>
+  {% endif %}
+{% endif %}
+{% endblock %}

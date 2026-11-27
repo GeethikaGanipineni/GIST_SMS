@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Application approved{% endblock %}
+
+{% block content %}
+<div class="alert alert-success fs-5" role="status">
+  <strong>{{ result.student.full_name }} is now a student of {{ department.code }}.</strong>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="card h-100">
+      <div class="card-body">
+        <div class="text-secondary">Student roll number</div>
+        <div class="display-4 fw-bold text-primary mb-4">{{ result.student.roll_number }}</div>
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Login username</dt>
+          <dd class="col-sm-7"><code>{{ result.user.username }}</code></dd>
+          <dt class="col-sm-5">Temporary password</dt>
+          <dd class="col-sm-7"><code class="fs-5">{{ result.temporary_password }}</code></dd>
+          <dt class="col-sm-5">Section</dt>
+          <dd class="col-sm-7">{{ result.section_name }}</dd>
+          <dt class="col-sm-5">Mentor group</dt>
+          <dd class="col-sm-7">{{ result.mentor_group_name or 'Not assigned' }}</dd>
+          <dt class="col-sm-5">Mentor</dt>
+          <dd class="col-sm-7">{{ result.mentor_name or 'Not assigned' }}</dd>
+        </dl>
+        {% if not result.mentor_group_name %}
+        <p class="alert alert-warning mb-3">Create a new mentor group for this section.</p>
+        {% endif %}
+        <p class="alert alert-warning small mt-4 mb-0">
+          Copy the temporary password now. The student must change it at first login,
+          and this password will not be shown again.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="card h-100">
+      <div class="card-body">
+        <h2 class="h5">How to read the roll number</h2>
+        <p class="text-secondary">{{ result.student.roll_number }}</p>
+        <dl class="row mb-0">
+          <dt class="col-5">Year</dt>
+          <dd class="col-7"><code>{{ result.year_part }}</code> — admission year {{ admission_year }}</dd>
+          <dt class="col-5">Branch</dt>
+          <dd class="col-7"><code>{{ result.branch_part }}</code></dd>
+          <dt class="col-5">Serial</dt>
+          <dd class="col-7"><code>{{ result.serial_part }}</code></dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+</div>
+
+<a class="btn btn-primary mt-4" href="/hod/registrations">Back to registrations</a>
+{% endblock %}

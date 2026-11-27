@@ -1,0 +1,19 @@
+{% extends "base_public.html" %}
+
+{% block title %}Application submitted{% endblock %}
+
+{% block content %}
+<p class="text-secondary">Your application has been submitted successfully.</p>
+<div class="my-4 p-4 text-center bg-light rounded-3">
+  <div class="small text-secondary mb-2">Your reference number</div>
+  <div class="display-5 fw-bold text-primary">{{ reference_no }}</div>
+</div>
+<p class="fw-semibold text-center">
+  Save this number to track your application
+</p>
+<div class="text-center mt-4">
+  <a class="btn btn-primary" href="/register/status?reference_no={{ reference_no }}">
+    Track application
+  </a>
+</div>
+{% endblock %}
