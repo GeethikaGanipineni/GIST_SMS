@@ -461,7 +461,9 @@ def setup_admin(
         engine=admin_engine,
         session_maker=session_maker,
         base_url="/admin",
-        title="gist SMS Admin",
+        title="GIST SMS Admin",
+        logo_url="/static/img/gist-logo.jpg",
+        favicon_url="/static/img/favicon.png",
         authentication_backend=authentication_backend,
     )
     for view in ADMIN_VIEWS:
